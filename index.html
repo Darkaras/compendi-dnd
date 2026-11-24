@@ -745,6 +745,96 @@ document.addEventListener('change',e=>{if(e.target.classList.contains('finc'))fi
     setTimeout(giro,500);
   };
 })();
+/* ---------- sincronizzazione con un repository GitHub privato (solo fuori da Claude) ---------- */
+(function(){
+  if(window.claude)return;
+  const PAG=document.title.indexOf('DM')>=0?'dm':'giocatori';
+  const MIE=PAG==='dm'?/^(dm-|tes-|sco-|pg-|trk-|gen-|dia-)/:/^cr-/;
+  const TEMA=PAG==='dm'?'dm-tema':'cr-tema';
+  const FILE=PAG==='dm'?'dm.json':'giocatori.json';
+  const CFG='gh-sync';
+  const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{_set.call(localStorage,k,v)}catch(e){}}};
+  const _set=Storage.prototype.setItem,_rem=Storage.prototype.removeItem;
+  let cfg=null;try{cfg=JSON.parse(ls.get(CFG)||'null')}catch(e){}
+  let sha=null,timer=null,inCorso=false,ancora=false,pronto=false;
+  const ore=()=>new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  // riquadro nel piè di pagina
+  const foot=document.getElementById('stato');
+  const box=document.createElement('details');box.id='gh-box';box.className='importa';
+  box.innerHTML=`<summary>Sincronizza con GitHub</summary>
+   <p class="aiuto">Salva note e dati in un tuo repository <b>privato</b> su GitHub, così li ritrovi su ogni dispositivo. La chiave resta solo in questo browser: usala solo su dispositivi tuoi.</p>
+   <p><label>Repository <input id="gh-repo" placeholder="nomeutente/compendi-dati" style="width:260px"></label></p>
+   <p><label>Chiave di accesso <input id="gh-tok" type="password" placeholder="github_pat_…" style="width:260px" autocomplete="off"></label></p>
+   <p><button type="button" id="gh-on">Collega</button> <button type="button" id="gh-off">Scollega questo browser</button></p>
+   <p id="gh-st" class="aiuto"></p>`;
+  if(foot)foot.parentNode.insertBefore(box,foot.nextSibling);
+  const $g=s=>box.querySelector(s);
+  const st=t=>{$g('#gh-st').textContent=t;if(foot)foot.textContent=t};
+  function raccogli(){const o={};try{Object.keys(localStorage).forEach(k=>{if(MIE.test(k)&&k!==TEMA){const v=localStorage.getItem(k);if(v)o[k]=v}})}catch(e){}return o}
+  function b64(s){const by=new TextEncoder().encode(s);let r='';for(let i=0;i<by.length;i+=0x8000)r+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(r)}
+  const url=()=>`https://api.github.com/repos/${cfg.repo}/contents/${FILE}`;
+  const H=(acc)=>({'Authorization':'Bearer '+cfg.tok,'Accept':acc||'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+  async function leggi(){
+    const r=await fetch(url()+'?t='+Date.now(),{headers:H()});
+    if(r.status===404){sha=null;return null}
+    if(!r.ok)throw new Error(r.status===401?'chiave non valida o scaduta':r.status===403?'la chiave non ha il permesso su quel repository':'errore '+r.status);
+    const j=await r.json();sha=j.sha;
+    let testo;
+    if(j.content&&j.encoding==='base64'){const bin=atob(j.content.replace(/\n/g,''));testo=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+    else{const r2=await fetch(url()+'?t='+Date.now(),{headers:H('application/vnd.github.raw+json')});if(!r2.ok)throw new Error('errore '+r2.status);testo=await r2.text()}
+    const o=JSON.parse(testo);return o&&o.dati||{};
+  }
+  async function scrivi(){
+    if(!cfg||!pronto)return;
+    if(inCorso){ancora=true;return}
+    inCorso=true;st('Salvo su GitHub…');
+    const corpo=JSON.stringify({formato:'compendio-dnd-backup',versione:1,pagina:PAG,aggiornato:new Date().toISOString(),dati:raccogli()});
+    try{
+      for(let t=0;t<2;t++){
+        const r=await fetch(url(),{method:'PUT',headers:H(),body:JSON.stringify({message:'Salvataggio '+PAG+' '+new Date().toISOString().slice(0,16).replace('T',' '),content:b64(corpo),sha:sha||undefined})});
+        if(r.ok){sha=(await r.json()).content.sha;st('Sincronizzato con GitHub alle '+ore()+'.');break}
+        if((r.status===409||r.status===422)&&t===0){try{await leggiSha()}catch(e){}continue}
+        throw new Error(r.status===401?'chiave non valida o scaduta':r.status===403||r.status===404?'la chiave non può scrivere su quel repository':'errore '+r.status);
+      }
+    }catch(e){st('Salvataggio su GitHub non riuscito ('+e.message+'). I dati restano in questo browser: riprovo alla prossima modifica.')}
+    inCorso=false;if(ancora){ancora=false;programma()}
+  }
+  async function leggiSha(){const r=await fetch(url()+'?t='+Date.now(),{headers:H()});sha=r.ok?(await r.json()).sha:null}
+  function programma(){if(!cfg||!pronto)return;clearTimeout(timer);st('Modifiche da salvare su GitHub…');timer=setTimeout(scrivi,4000)}
+  Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&MIE.test(k)&&k!==TEMA)programma()};
+  Storage.prototype.removeItem=function(k){_rem.call(this,k);if(this===localStorage&&MIE.test(k))programma()};
+  window.addEventListener('beforeunload',e=>{if(timer&&cfg&&pronto&&!inCorso&&$g('#gh-st').textContent.startsWith('Modifiche')){e.preventDefault();e.returnValue=''}});
+  async function avvia(){
+    if(!cfg){st(foot?foot.textContent:'');return}
+    $g('#gh-repo').value=cfg.repo;$g('#gh-tok').value='••••••••';
+    st('Leggo i dati da GitHub…');
+    try{
+      const rem=await leggi();
+      if(rem){
+        let cambi=0;for(const [k,v] of Object.entries(rem)){if(!MIE.test(k)||k===TEMA||typeof v!=='string')continue;if(ls.get(k)!==v){ls.set(k,v);cambi++}}
+        const loc=raccogli();const soloQui=Object.keys(loc).some(k=>!(k in rem));
+        pronto=true;
+        if(cambi&&sessionStorage.getItem('gh-ric')!=='1'){sessionStorage.setItem('gh-ric','1');st('Dati aggiornati da GitHub: ricarico la pagina…');setTimeout(()=>location.reload(),400);return}
+        sessionStorage.removeItem('gh-ric');
+        if(soloQui)programma();else st('Sincronizzato con GitHub alle '+ore()+'.');
+      }else{pronto=true;st('Il repository non ha ancora i dati di questa pagina: li salvo adesso.');scrivi()}
+    }catch(e){st('Non riesco a leggere da GitHub ('+e.message+'). Per ora uso i dati di questo browser.')}
+  }
+  $g('#gh-on').onclick=async()=>{
+    const repo=$g('#gh-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'');
+    let tok=$g('#gh-tok').value.trim();if(tok.startsWith('•')&&cfg)tok=cfg.tok;
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!tok){st('Scrivi il repository come nomeutente/nome e incolla la chiave.');return}
+    cfg={repo,tok};
+    try{const r=await fetch('https://api.github.com/repos/'+repo,{headers:H()});
+      if(!r.ok)throw new Error(r.status===404?'repository non trovato o chiave senza accesso':r.status===401?'chiave non valida':'errore '+r.status);
+      const j=await r.json();if(!j.private){st('Il repository «'+repo+'» è pubblico: usane uno privato, altrimenti chiunque vedrebbe i tuoi dati.');cfg=null;return}
+    }catch(e){st('Collegamento non riuscito: '+e.message+'.');cfg=null;return}
+    ls.set(CFG,JSON.stringify(cfg));sessionStorage.removeItem('gh-ric');avvia();
+  };
+  $g('#gh-off').onclick=()=>{try{_rem.call(localStorage,CFG)}catch(e){}cfg=null;sha=null;pronto=false;$g('#gh-tok').value='';st('Questo browser non è più collegato a GitHub. I dati restano qui.')};
+  if(cfg)box.open=false;
+  setTimeout(avvia,300);
+})();
 
 mostra();
 initDB();
