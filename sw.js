@@ -1,5 +1,5 @@
 // Service worker dei Compendi D&D: rende il sito utilizzabile offline.
-const CACHE='compendi-07ce004646';
+const CACHE='compendi-4b30324bfb';
 const FILE=['index.html', 'dm.html', 'schede.html', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILE.map(f=>'./'+f))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('compendi-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
