@@ -1,0 +1,21 @@
+{
+ "name": "Compendi D&D 5e",
+ "short_name": "Compendi D&D",
+ "description": "Compendio dei giocatori, compendio del DM e schede dei personaggi per D&D 5e, anche offline.",
+ "lang": "it",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#181614",
+ "theme_color": "#8a2b1f",
+ "icons": [
+  {"src": "icona-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icona-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ],
+ "shortcuts": [
+  {"name": "Compendio dei giocatori", "short_name": "Giocatori", "url": "./index.html", "icons": [{"src": "icona-192.png", "sizes": "192x192"}]},
+  {"name": "Compendio del DM", "short_name": "DM", "url": "./dm.html", "icons": [{"src": "icona-192.png", "sizes": "192x192"}]},
+  {"name": "Schede dei personaggi", "short_name": "Schede", "url": "./schede.html", "icons": [{"src": "icona-192.png", "sizes": "192x192"}]}
+ ]
+}
