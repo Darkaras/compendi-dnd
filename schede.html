@@ -114,6 +114,8 @@ table.att input[type=number]{width:44px;padding:1px 4px;font-size:12px}
 .toast.on{opacity:.92}
 .ris{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--linea);font-size:14.5px;flex-wrap:wrap}
 .ris b{flex:1;font-weight:600}
+.crea>summary{cursor:pointer;list-style:none}.crea>summary::-webkit-details-marker{display:none}.crea>summary:before{content:'▸ ';color:var(--acc)}.crea[open]>summary:before{content:'▾ '}
+.passi{list-style:none;padding:0;margin:0}.passi li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--linea);font-size:14.5px}.passi li>span{color:var(--muted);font-weight:700;width:16px;flex:none}.passi li.ok>span{color:var(--srd)}.passi li.ok b{color:var(--muted)}.passi small{display:block;color:var(--muted);font-size:12.5px}
 .svt{font:600 10px system-ui,sans-serif;text-transform:uppercase;color:#b0201a;border:1px solid #b0201a;border-radius:4px;padding:0 4px;margin-left:6px}html[data-tema=notte] .svt{color:#ff8a7a;border-color:#ff8a7a}.st small{display:block;font:11px system-ui,sans-serif;color:var(--muted)}.fol,.mbx{border-color:#6b2a4a}.mbx h5{color:#9a3d5c}.mbt{width:100%;border-collapse:collapse;font-size:14.5px}.mbt td{padding:4px 2px;border-bottom:1px solid var(--linea)}.mbt select{width:100%}.mbt tr.male td:first-child{color:#b0201a;font-weight:600}html[data-tema=notte] .mbt tr.male td:first-child{color:#ff8a7a}.sang{border:1px solid #b0201a;border-radius:8px;padding:6px 10px;margin-top:8px}.fol{border-color:#6b2a4a}.fol h5{color:#9a3d5c}
 .ind{background:var(--notabg);border-left:3px solid var(--acc2);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:14px}.ind ul{margin:4px 0 0;padding-left:18px}.ind li b{color:var(--acc)}
 .dlg{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}.dlg>div{background:var(--carta);border:1px solid var(--linea);border-radius:12px;padding:16px;max-width:520px;width:100%;box-shadow:0 10px 40px #0006}.dlg textarea{font:12px monospace;height:160px}.dlg .riga{justify-content:flex-end;margin-top:12px}
@@ -194,7 +196,7 @@ function nuovoPG(){return{id:'p'+Date.now().toString(36)+Math.random().toString(
  car:{for:10,des:10,cos:10,int:10,sag:10,car:10},lib:[],agg:{for:0,des:0,cos:0,int:0,sag:0,car:0},abil:{},
  pfman:null,pfb:0,pf:null,pft:0,dvu:0,morte:{s:0,f:0},arm:'',scudo:false,cab:0,inib:0,velb:0,att:[],inc:[],slu:[0,0,0,0,0,0,0,0,0,0],
  tal:[],opz:[],ru:{},ris:[],ling:'',compet:'',zaino:'',monete:{mr:0,ma:0,me:0,mo:0,mp:0},ispir:false,esaus:0,cond:[],
- pers:'',ideali:'',legami:'',difetti:'',aspetto:'',storia:'',note:'',follia:false,fol:0,folnote:'',membra:false,mb:{},sang:'',mbnote:''}}
+ pers:'',ideali:'',legami:'',difetti:'',aspetto:'',storia:'',note:'',creaOk:false,follia:false,fol:0,folnote:'',membra:false,mb:{},sang:'',mbnote:''}}
 const P=()=>A.pg.find(p=>p.id===A.cur);
 let tSalva;
 function salva(sub){clearTimeout(tSalva);tSalva=setTimeout(()=>{if(!LS.set('sk-dati',JSON.stringify(A)))toast('Attenzione: salvataggio non riuscito')},sub?0:250)}
@@ -324,6 +326,7 @@ function foglio(p){const c=C(p),cl=c.cl,s=cl?by(cl.sotto,p.scl):null,sv=SV(p);
  ${cm('Razza',sel('razza',opz(D.razze,p.razza).sort((a,b)=>a[1].localeCompare(b[1]))))}${c.r&&c.r.sotto.filter(x=>OK(x)||x.id===p.sotto).length?cm('Sottorazza',sel('sotto',opz(c.r.sotto,p.sotto))):''}
  ${cm('Background',sel('bg',opz(D.bg,p.bg).sort((a,b)=>a[1].localeCompare(b[1]))))}${cm('Allineamento',inp('allin'))}${cm('PE',inp('pe',{tipo:'number'}))}</div>
  ${c.r?`<div class="riga" style="margin-top:8px">${c.flex&&!p.origPers?`<select data-p="libSch" style="width:auto"><option value="21"${p.libSch!=='111'?' selected':''}>+2 e +1</option><option value="111"${p.libSch==='111'?' selected':''}>+1, +1 e +1</option></select>`:''}${c.nlib?`<span class="nota" style="margin:0">${p.origPers?'Origine personalizzata: assegna i bonus della razza':'Bonus della razza a scelta'} (punteggi diversi):</span>${c.vals.map((n,i)=>`<label class="riga" style="gap:4px"><b>+${n}</b><select data-lib="${i}">${['',...CARS].map(k=>`<option value="${k}"${(p.lib[i]||'')===k?' selected':''}>${k?CN[k]:'— scegli —'}</option>`).join('')}</select></label>`).join('')}`:''}${FON.has('TCE')||p.origPers?`<label class="ck2" style="margin:0 0 0 auto"><input type="checkbox" data-p="origPers"${p.origPers?' checked':''}> Origine personalizzata (Tasha)</label>`:''}</div>`:''}</div>`;
+ h+=boxCrea(p,c);
  h+=`<div class="col3"><div class="caratt">${CARS.map(k=>`<div class="cr"><span>${CN[k]}</span><b>${sg(c.m[k])}</b><div class="tot">${c.v[k]}${c.rb[k]?` <span title="bonus della razza">(${sg(c.rb[k])} razza)</span>`:''}</div><div class="in"><input type="number" inputmode="numeric" data-p="car.${k}" value="${p.car[k]}" title="Punteggio base">+<input type="number" inputmode="numeric" data-p="agg.${k}" value="${p.agg[k]||0}" title="Aumenti dei livelli e talenti"></div></div>`).join('')}
  <p class="nota" style="font-size:12px">Base + aumenti (livelli, talenti). Il bonus della razza si somma da solo.</p></div>`;
  const scelte=cl?cl.ab:[];const nsc=D.abil.filter(a=>p.abil[a]&&scelte.includes(a)&&!c.ab[a].bg).length;
@@ -392,6 +395,47 @@ function foglio(p){const c=C(p),cl=c.cl,s=cl?by(cl.sotto,p.scl):null,sv=SV(p);
  <div class="due"><div class="box"><h5>Aspetto e storia</h5>${area('aspetto','Aspetto…',3)}<div style="height:6px"></div>${area('storia','Storia del personaggio…',5)}</div><div class="box"><h5>Appunti</h5>${area('note','Alleati, missioni, luoghi, segreti…',9)}</div></div></div>`;
  return h}
 
+const ORO={artefice:[5,10],barbaro:[2,10],bardo:[5,10],chierico:[5,10],druido:[2,10],guerriero:[5,10],ladro:[4,10],mago:[4,10],monaco:[5,1],paladino:[5,10],ranger:[5,10],stregone:[3,10],warlock:[4,10]};
+const COSTO={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
+let tiri=null;
+function boxCrea(p,c){const cl=c.cl,M=c.incm;
+ const sc=cl?cl.ab:[];const nsc=D.abil.filter(a=>p.abil[a]&&sc.includes(a)&&!c.ab[a].bg).length;
+ const mie=p.inc.map(x=>by(D.inc,x.id)).filter(Boolean);const nT=mie.filter(x=>!x.liv).length,nI=mie.filter(x=>x.liv).length,nP=p.inc.filter(x=>x.prep&&(by(D.inc,x.id)||{}).liv).length;
+ const asi=cl?cl.priv.filter(f=>f.nome.startsWith('Aumento dei punteggi')&&f.liv<=c.liv).length:0;
+ const usati=CARS.reduce((t,k)=>t+(+p.agg[k]||0),0)/2+p.tal.length;
+ const base=CARS.map(k=>+p.car[k]||0),costo=base.every(v=>v>=8&&v<=15)?base.reduce((t,v)=>t+COSTO[v],0):null;
+ const st=(ok,t,dett='')=>`<li class="${ok?'ok':''}"><span>${ok?'✓':'○'}</span><div>${t}${dett?`<small>${dett}</small>`:''}</div></li>`;
+ const passi=[
+  st(c.r&&(!c.r.sotto.filter(OK).length||c.sr),'<b>Razza</b>'+(c.r&&c.r.sotto.length?' e sottorazza':''),'Dà bonus alle caratteristiche, velocità, linguaggi e tratti. Scegli in alto.'),
+  st(cl,'<b>Classe</b>','Decide dado vita, competenze, tiri salvezza, privilegi ed eventuali incantesimi.'),
+  st(CARS.some(k=>p.car[k]!=10),'<b>Punteggi di caratteristica</b>','Usa uno dei tre metodi qui sotto, poi scrivili nei riquadri «base».'),
+  st(!c.nlib||c.vals.every((n,i)=>p.lib[i]),'<b>Bonus della razza a scelta</b>',c.nlib?`Da assegnare: ${c.vals.map(n=>'+'+n).join(', ')} (in alto, sotto i campi).`:'La tua razza non ne ha.'),
+  st(c.bg,'<b>Background</b>','Dà due abilità, strumenti o linguaggi, equipaggiamento e un privilegio.'),
+  st(cl&&nsc>=cl.abn,'<b>Abilità della classe</b>',cl?`Scegline ${cl.abn} fra quelle segnate «classe»: ne hai ${nsc}. Se un'abilità del background coincide, scegline un'altra.`:'Prima scegli la classe.'),
+  ...(cl&&c.liv>=cl.sliv?[st(p.scl,`<b>${esc(cl.stit)}</b>`,`La tua classe la sceglie al ${ord(cl.sliv)} livello.`)]:[]),
+  ...(cl&&cl.opz.length?[st(p.opz.length,'<b>Opzioni di classe</b>','Per esempio stile di combattimento, suppliche o metamagia, se il tuo livello le prevede: si spuntano nei privilegi.')]:[]),
+  ...(M?[st((M.trucchi==null||nT>=M.trucchi)&&(M.conosc==null||nI>=M.conosc)&&(M.prep==null||nP>=Math.min(M.prep,nI)),'<b>Incantesimi</b>',[M.trucchi!=null?`trucchetti ${nT}/${M.trucchi}`:'',M.conosc!=null?`conosciuti ${nI}/${M.conosc}`:'',M.prep!=null?`preparati ${nP}/${M.prep}`:'',cl.id==='mago'?'il mago al 1° livello ha 6 incantesimi di 1° nel libro':''].filter(Boolean).join(' · '))]:[]),
+  ...(asi?[st(usati>=asi,'<b>Aumenti dei punteggi</b>',`Al ${ord(c.liv)} livello ne hai ${asi}: ognuno vale +2 a un punteggio (o +1 a due), oppure un talento. Usati: ${usati}. Scrivili nella colonna «+» delle caratteristiche.`)]:[]),
+  st(p.zaino||p.monete.mo,'<b>Equipaggiamento</b>','Prendi quello iniziale di classe e background (pulsante in «Equipaggiamento»), oppure tira l\'oro iniziale qui sotto e compra dal manuale.'),
+  st(p.ling,'<b>Linguaggi</b>','Scrivi quelli della razza, del background e di eventuali scelte libere.'),
+  st(p.nome&&p.allin,'<b>Nome e allineamento</b>'),
+  st(p.pers||p.ideali||p.legami||p.difetti,'<b>Personalità</b>','Tratti, ideali, legami e difetti: il background propone delle tabelle.')];
+ const fatti=passi.filter(x=>x.startsWith('<li class="ok"')).length;
+ const vals=tiri||[15,14,13,12,10,8];
+ const k='crea',aperto=aperti.has(k)||(!aperti.has('crea-chiuso')&&fatti<passi.length&&!p.creaOk);
+ return `<details class="box crea" data-d="${k}"${aperto?' open':''}><summary><h5 style="display:inline">Creazione del personaggio</h5> <span class="nota" style="margin:0">${fatti}/${passi.length} passi${fatti===passi.length?' · completo':''}</span></summary>
+ <div class="due" style="margin-top:8px"><div><ol class="passi">${passi.join('')}</ol>
+  <p class="nota">Al 1° livello i PF sono il massimo del dado vita più il modificatore di Costituzione; poi la scheda usa la media per livello (puoi scrivere i PF tirati nel riquadro dei PF). Competenze, CA, slot e privilegi si aggiornano da soli.</p>
+  <label class="ck2"><input type="checkbox" data-p="creaOk"${p.creaOk?' checked':''}> Ho finito: tieni chiuso questo riquadro</label></div>
+ <div><div class="lab">1 · Serie standard o tiri di dado</div>
+  <p class="nota" style="margin-top:2px">${tiri?'Tiri (4d6, tolto il più basso): ':'Serie standard: '}<b>${vals.join(', ')}</b>. Assegna ogni valore a una caratteristica e premi «Applica».</p>
+  <div class="campi" style="grid-template-columns:repeat(3,1fr)">${CARS.map((k,i)=>`<label class="cm"><span>${CB[k]}</span><select data-assegna="${k}">${vals.map((v,j)=>`<option value="${j}"${j===i?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div>
+  <div class="riga" style="margin-top:6px"><button class="btn pic" data-crea="standard">Usa la serie standard</button><button class="btn pic" data-crea="tira">Tira 4d6 × 6</button><button class="btn pic primo" data-crea="applica">Applica</button></div>
+  <div class="lab" style="margin-top:12px">2 · Acquisto a punti (27 punti)</div>
+  <p class="nota" style="margin-top:2px">Ogni punteggio fra 8 e 15. Costo: 8=0, 9=1, 10=2, 11=3, 12=4, 13=5, 14=7, 15=9. Scrivi i valori nei riquadri «base».<br>${costo==null?'<b>Ora qualche punteggio base è fuori da 8–15.</b>':`Spesi con i tuoi punteggi base: <b style="color:${costo>27?'#b0201a':'inherit'}">${costo} / 27</b>`}</p>
+  <div class="riga"><button class="btn pic" data-crea="otto">Parti da tutti 8</button></div>
+  ${cl&&ORO[cl.id]?`<div class="lab" style="margin-top:12px">3 · Oro iniziale (al posto dell'equipaggiamento)</div><p class="nota" style="margin-top:2px">${esc(cl.nome)}: ${ORO[cl.id][0]}d4${ORO[cl.id][1]>1?' × '+ORO[cl.id][1]:''} mo.</p><div class="riga"><button class="btn pic" data-crea="oro">Tira e aggiungi alle monete</button></div>`:''}
+ </div></div></details>`}
 function boxMembra(p,c){const m=p.mb||{},soglia=Math.max(5,Math.floor(c.pfmax/4)),eff=effMembra(p,c);
  return `<div class="box mbx"><h5>Membra</h5><div class="riga2"><span>Soglia dell'arto (¼ dei PF massimi)</span><b>${soglia}</b></div>
  <p class="nota" style="margin-top:0">Un colpo su un arto con ${soglia} danni o più: danno severo. Se poi resti a ${Math.floor(c.pfmax/2)} PF o meno, o era un critico: TS Costituzione per non perderlo.</p>
@@ -440,7 +484,7 @@ function disegnaSel(){const o=$('#sel-pg').selectedOptions[0];const p=P();if(o&&
 
 /* ---------- eventi ---------- */
 document.addEventListener('focusin',e=>{if(e.target.id==='addSp')listaInc()});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.d){d.open?aperti.add(d.dataset.d):aperti.delete(d.dataset.d)}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.d){d.open?aperti.add(d.dataset.d):aperti.delete(d.dataset.d);if(d.dataset.d==='crea'){d.open?aperti.delete('crea-chiuso'):aperti.add('crea-chiuso')}}},true);
 document.addEventListener('input',e=>{const t=e.target,p=P();if(!p)return;
  if(t.id==='addSp'){listaInc();return}
  if(t.dataset.p&&t.type!=='checkbox'&&t.tagName!=='SELECT'){let v=t.value;if(t.type==='number')v=v===''?(t.dataset.p==='pfman'?null:0):+v;set(p,t.dataset.p,v);salva()}
@@ -479,6 +523,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');const m
   if(d.pf==='-'){const a=Math.min(p.pft||0,q);p.pft=(p.pft||0)-a;q-=a;p.pf=Math.max(0,pf-q)}else{p.pf=Math.min(c.pfmax,Math.max(0,pf)+q);p.morte={s:0,f:0}}
   salva();disegna();return}
  if(d.morte){const k=d.morte[0],i=+d.morte[1];p.morte[k]=p.morte[k]>i?i:i+1;salva();disegna();return}
+ if(d.crea){if(d.crea==='standard'){tiri=null;disegna();return}
+  if(d.crea==='tira'){const r=()=>{const x=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>b-a);return x[0]+x[1]+x[2]};tiri=Array.from({length:6},r).sort((a,b)=>b-a);disegna();toast('Tirati: '+tiri.join(', '));return}
+  if(d.crea==='applica'){const vals=tiri||[15,14,13,12,10,8];const sel=[...document.querySelectorAll('[data-assegna]')].map(x=>+x.value);if(new Set(sel).size!==6){toast('Usa ogni valore una volta sola');return}CARS.forEach((k,i)=>p.car[k]=vals[sel[i]]);salva();disegna();toast('Punteggi base applicati');return}
+  if(d.crea==='otto'){CARS.forEach(k=>p.car[k]=8);salva();disegna();return}
+  if(d.crea==='oro'&&c.cl){const[n,m]=ORO[c.cl.id];let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*4);t*=m;p.monete.mo=(+p.monete.mo||0)+t;salva();disegna();toast(`Oro iniziale: ${t} mo`);return}}
  if(d.mbaz){const m=p.mb||{};if(d.mbaz==='magia'){ARTI.forEach(([k])=>{if(m[k]==='severo')m[k]='sano'});p.sang=p.sang==='emo'?'grave':'';toast('Danni severi guariti'+(p.sang?'; l\'emorragia scende a grave':'; sanguinamento fermato'))}else{p.sang='';toast('Sanguinamento fermato')}p.mb=m;salva();disegna();return}
  if(d.riposo&&p.membra&&p.sang){toast('Chi sanguina non può riposare: prima ferma il sangue');return}
  if(d.riposo==='lungo'&&!d.ok){conferma('Riposo lungo: PF al massimo, slot e risorse recuperati, metà dei dadi vita, indebolimento −1.','Riposa').then(ok=>{if(ok){t.dataset.ok=1;t.click()}});return}
