@@ -47,7 +47,7 @@ main{max-width:1400px;margin:0 auto;padding:14px 12px 60px}
 .nomepg{font-size:28px;border:0!important;border-bottom:1px dashed var(--linea)!important;border-radius:0!important;width:100%;background:transparent!important;color:var(--acc);padding:2px 0!important;margin-bottom:8px}
 .campi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .cm span,.st span,.box h5,.cr span,.lab{display:block;font:600 11px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.cm input,.cm select{width:100%}
+.cm input,.cm select{width:100%}.cm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.campi{align-items:end}
 .col3{display:grid;grid-template-columns:130px minmax(240px,1fr) minmax(300px,1.3fr);gap:14px;align-items:start}
 .caratt{display:flex;flex-direction:column;gap:8px}
 .cr{background:var(--carta);border:1px solid var(--linea);border-radius:10px;text-align:center;padding:6px}
@@ -115,6 +115,7 @@ table.att input[type=number]{width:44px;padding:1px 4px;font-size:12px}
 .ris{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--linea);font-size:14.5px;flex-wrap:wrap}
 .ris b{flex:1;font-weight:600}
 .crea>summary{cursor:pointer;list-style:none}.crea>summary::-webkit-details-marker{display:none}.crea>summary:before{content:'▸ ';color:var(--acc)}.crea[open]>summary:before{content:'▾ '}
+.eqg{padding:4px 0;border-bottom:1px solid var(--linea)}.eqg .chips button{text-align:left}
 .passi{list-style:none;padding:0;margin:0}.passi li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--linea);font-size:14.5px}.passi li>span{color:var(--muted);font-weight:700;width:16px;flex:none}.passi li.ok>span{color:var(--srd)}.passi li.ok b{color:var(--muted)}.passi small{display:block;color:var(--muted);font-size:12.5px}
 .svt{font:600 10px system-ui,sans-serif;text-transform:uppercase;color:#b0201a;border:1px solid #b0201a;border-radius:4px;padding:0 4px;margin-left:6px}html[data-tema=notte] .svt{color:#ff8a7a;border-color:#ff8a7a}.st small{display:block;font:11px system-ui,sans-serif;color:var(--muted)}.fol,.mbx{border-color:#6b2a4a}.mbx h5{color:#9a3d5c}.mbt{width:100%;border-collapse:collapse;font-size:14.5px}.mbt td{padding:4px 2px;border-bottom:1px solid var(--linea)}.mbt select{width:100%}.mbt tr.male td:first-child{color:#b0201a;font-weight:600}html[data-tema=notte] .mbt tr.male td:first-child{color:#ff8a7a}.sang{border:1px solid #b0201a;border-radius:8px;padding:6px 10px;margin-top:8px}.fol{border-color:#6b2a4a}.fol h5{color:#9a3d5c}
 .ind{background:var(--notabg);border-left:3px solid var(--acc2);border-radius:6px;padding:6px 10px;margin:6px 0;font-size:14px}.ind ul{margin:4px 0 0;padding-left:18px}.ind li b{color:var(--acc)}
@@ -329,7 +330,7 @@ function foglio(p){const c=C(p),cl=c.cl,s=cl?by(cl.sotto,p.scl):null,sv=SV(p);
  const pf=p.pf==null?c.pfmax:p.pf;
  let h=`<div class="foglio"><div class="testa"><input class="nomepg" data-p="nome" value="${esc(p.nome)}" placeholder="Nome del personaggio">
  <div class="campi">${cm('Giocatore',inp('giocatore'))}${cm('Classe',sel('classe',opz(D.classi,p.classe)))}${cm('Livello',`<select data-p="liv" data-n="1">${Array.from({length:20},(_,i)=>`<option${i+1==c.liv?' selected':''}>${i+1}</option>`).join('')}</select>`)}
- ${cl?cm(esc(cl.stit)+(c.liv<cl.sliv?` (dal ${ord(cl.sliv)})`:''),sel('scl',opz(cl.sotto,p.scl),'— nessuna —')):''}
+ ${cl?cm(esc(cl.stit),sel('scl',opz(cl.sotto,p.scl),c.liv<cl.sliv?`— dal ${ord(cl.sliv)} livello —`:'— nessuna —')):''}
  ${cm('Razza',sel('razza',opz(D.razze,p.razza).sort((a,b)=>a[1].localeCompare(b[1]))))}${c.r&&c.r.sotto.filter(x=>OK(x)||x.id===p.sotto).length?cm('Sottorazza',sel('sotto',opz(c.r.sotto,p.sotto))):''}
  ${cm('Background',sel('bg',opz(D.bg,p.bg).sort((a,b)=>a[1].localeCompare(b[1]))))}${cm('Allineamento',inp('allin'))}${cm('PE',inp('pe',{tipo:'number'}))}</div>
  ${c.r?`<div class="riga" style="margin-top:8px">${c.flex&&!p.origPers?`<select data-p="libSch" style="width:auto"><option value="21"${p.libSch!=='111'?' selected':''}>+2 e +1</option><option value="111"${p.libSch==='111'?' selected':''}>+1, +1 e +1</option></select>`:''}${c.nlib?`<span class="nota" style="margin:0">${p.origPers?'Origine personalizzata: assegna i bonus della razza':'Bonus della razza a scelta'} (punteggi diversi):</span>${c.vals.map((n,i)=>`<label class="riga" style="gap:4px"><b>+${n}</b><select data-lib="${i}">${['',...CARS].map(k=>`<option value="${k}"${(p.lib[i]||'')===k?' selected':''}>${k?CN[k]:'— scegli —'}</option>`).join('')}</select></label>`).join('')}`:''}${FON.has('TCE')||p.origPers?`<label class="ck2" style="margin:0 0 0 auto"><input type="checkbox" data-p="origPers"${p.origPers?' checked':''}> Origine personalizzata (Tasha)</label>`:''}</div>`:''}</div>`;
@@ -405,6 +406,36 @@ function foglio(p){const c=C(p),cl=c.cl,s=cl?by(cl.sotto,p.scl):null,sv=SV(p);
 const ORO={artefice:[5,10],barbaro:[2,10],bardo:[5,10],chierico:[5,10],druido:[2,10],guerriero:[5,10],ladro:[4,10],mago:[4,10],monaco:[5,1],paladino:[5,10],ranger:[5,10],stregone:[3,10],warlock:[4,10]};
 const COSTO={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9};
 let tiri=null;
+// ---- equipaggiamento iniziale a scelta ----
+const PH=/(un['’]|una |due |Due )?arm[ai] (semplic[ie]|da guerra)( da mischia)?( \(se competente\))?/gi;
+function eqGruppi(txt){return String(txt||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{if(!/\(a\)/.test(x))return[x];
+ const parts=x.split(/\([a-c]\)\s*/).slice(1).map(y=>y.replace(/(,|\s+o)\s*$/,'').trim());
+ return parts.map((y,i)=>i>0&&/^da /.test(y)&&/dotazione/.test(parts[0])?'una dotazione '+y:y)})}
+function phArmi(m){const n=/^due/i.test(m[1]||'')||/armi/.test(m[0])?2:1;const gu=/guerra/.test(m[2]),mi=!!m[3];
+ return{n,lista:D.armi.filter(a=>(gu?/da guerra/.test(a[0]):/semplici/.test(a[0]))&&(!mi||/mischia/.test(a[0]))).map(a=>a[1])}}
+function eqRisolto(p,gi,oi,txt){return txt.replace(PH,(...m)=>{const k=m.slice(0,4).join('');const{n}=phArmi(m);const sc=Array.from({length:n},(_,j)=>((p.eqW||{})[`${gi}-${oi}-${j}`]||'')).filter(Boolean);return sc.length?sc.join(' e '):m[0]})}
+function boxEquip(p,c){const G=eqGruppi(c.cl.equip),S=p.eqS||{};
+ return `<div class="lab" style="margin-top:12px">3 · Equipaggiamento iniziale della classe</div><p class="nota" style="margin-top:2px">Per ogni riga tocca il set che vuoi; se dice «un'arma…» scegli quale. Poi «Assegna»: tutto va nello zaino, le armi negli attacchi e l'armatura nel riquadro Armatura${c.bg?', insieme all\'equipaggiamento del background':''}.</p>
+ ${G.map((opts,gi)=>{const oi=Math.min(+(S[gi]||0),opts.length-1);
+  const ph=[];let m;const re=new RegExp(PH.source,'gi');while((m=re.exec(opts[oi]))){ph.push(phArmi(m))}
+  return `<div class="eqg">${opts.length>1?`<div class="chips">${opts.map((o,i)=>`<button class="${i===oi?'on':''}" data-eqs="${gi}:${i}">${String.fromCharCode(97+i)}) ${esc(o)}</button>`).join('')}</div>`:`<div class="nota" style="margin:2px 0;color:var(--ink)">• ${esc(opts[0])}</div>`}
+  ${ph.map((x,pi)=>Array.from({length:x.n},(_,j)=>{const key=`${gi}-${oi}-${ph.slice(0,pi).reduce((t,y)=>t+y.n,0)+j}`;return `<select data-eqw="${key}" style="margin:4px 4px 0 0"><option value="">— quale arma? —</option>${x.lista.map(a=>`<option${(p.eqW||{})[key]===a?' selected':''}>${esc(a)}</option>`).join('')}</select>`}).join('')).join('')}</div>`}).join('')}
+ <div class="riga" style="margin-top:6px"><button class="btn pic primo" data-crea="equip">Assegna l'equipaggiamento</button>${p.eqFatto?'<span class="nota" style="margin:0">già assegnato una volta</span>':''}</div>`}
+function assegnaEquip(p,c){const G=eqGruppi(c.cl.equip),S=p.eqS||{};
+ const righe=G.map((opts,gi)=>{const oi=Math.min(+(S[gi]||0),opts.length-1);return eqRisolto(p,gi,oi,opts[oi])});
+ const bgr=c.bg?String(c.bg.equip||''):'';const tutto=righe.join(' ; ').toLowerCase();
+ // armi: dal nome più lungo al più corto, con plurali
+ const stem=w=>/ia$/.test(w)?w.slice(0,-2)+'(?:ia|ie|e)':w.length>3?w.slice(0,-1)+'\\w{1,2}':w;
+ const ARM=[['cuoio borchiato','Cuoio borchiato'],['armatura di cuoio','Cuoio'],['corazza di scaglie','Corazza a scaglie'],['corazza a scaglie','Corazza a scaglie'],['cotta di maglia','Cotta di maglia'],['armatura a piastre','Armatura a piastre']];
+ let resto=tutto;ARM.forEach(([t])=>{resto=resto.split(t).join(' ')});const nuove=[];
+ [...D.armi].sort((a,b)=>b[1].length-a[1].length).forEach(a=>{const re=new RegExp('\\b'+a[1].toLowerCase().split(' ').map(stem).join(' ')+'\\b');if(re.test(resto)){nuove.push(a[1]);resto=resto.replace(new RegExp(re.source,'g'),' ')}});
+ const armi=c.cl.armi.toLowerCase();
+ nuove.forEach(n=>{if(p.att.some(x=>x.arma===n))return;const w=D.armi.find(a=>a[1]===n);const comp=/da guerra/.test(armi)||(/semplici/.test(armi)&&/semplici/.test(w[0]))||armi.includes(n.toLowerCase().split(' ')[0].slice(0,-1));p.att.push({arma:n,comp,car:'auto',bonus:0})});
+ const ar=ARM.find(([t])=>righe.join(' ').toLowerCase().includes(t));if(ar&&!p.arm)p.arm=ar[1];
+ if(/scudo/.test(righe.join(' ').toLowerCase()))p.scudo=true;
+ const mo=[...bgr.matchAll(/(\d+)\s*mo\b/g)].reduce((t,m)=>t+ +m[1],0);if(mo)p.monete.mo=(+p.monete.mo||0)+mo;
+ p.zaino=(p.zaino?p.zaino.trim()+'\n':'')+righe.map(r=>'• '+r).join('\n')+(bgr?'\n• '+bgr:'');
+ p.eqFatto=true;return{nuove,ar:ar&&ar[1],mo}}
 function boxCrea(p,c){const cl=c.cl,M=c.incm;
  const sc=cl?cl.ab:[];const nsc=D.abil.filter(a=>p.abil[a]&&sc.includes(a)&&!c.ab[a].bg).length;
  const mie=p.inc.map(x=>by(D.inc,x.id)).filter(Boolean);const nT=mie.filter(x=>!x.liv).length,nI=mie.filter(x=>x.liv).length,nP=p.inc.filter(x=>x.prep&&(by(D.inc,x.id)||{}).liv).length;
@@ -423,7 +454,7 @@ function boxCrea(p,c){const cl=c.cl,M=c.incm;
   ...(cl&&cl.opz.length?[st(p.opz.length,'<b>Opzioni di classe</b>','Per esempio stile di combattimento, suppliche o metamagia, se il tuo livello le prevede: si spuntano nei privilegi.')]:[]),
   ...(M?[st((M.trucchi==null||nT>=M.trucchi)&&(M.conosc==null||nI>=M.conosc)&&(M.prep==null||nP>=Math.min(M.prep,nI)),'<b>Incantesimi</b>',[M.trucchi!=null?`trucchetti ${nT}/${M.trucchi}`:'',M.conosc!=null?`conosciuti ${nI}/${M.conosc}`:'',M.prep!=null?`preparati ${nP}/${M.prep}`:'',cl.id==='mago'?'il mago al 1° livello ha 6 incantesimi di 1° nel libro':''].filter(Boolean).join(' · '))]:[]),
   ...(asi?[st(usati>=asi,'<b>Aumenti dei punteggi</b>',`Al ${ord(c.liv)} livello ne hai ${asi}: ognuno vale +2 a un punteggio (o +1 a due), oppure un talento. Usati: ${usati}. Scrivili nella colonna «+» delle caratteristiche.`)]:[]),
-  st(p.zaino||p.monete.mo,'<b>Equipaggiamento</b>','Prendi quello iniziale di classe e background (pulsante in «Equipaggiamento»), oppure tira l\'oro iniziale qui sotto e compra dal manuale.'),
+  st(p.zaino||p.monete.mo,'<b>Equipaggiamento</b>','Scegli i set della classe nel punto 3 qui accanto e premi «Assegna», oppure tira l\'oro iniziale e compra dal manuale.'),
   st(p.ling,'<b>Linguaggi</b>','Scrivi quelli della razza, del background e di eventuali scelte libere.'),
   st(p.nome&&p.allin,'<b>Nome e allineamento</b>'),
   st(p.pers||p.ideali||p.legami||p.difetti,'<b>Personalità</b>','Tratti, ideali, legami e difetti: il background propone delle tabelle.')];
@@ -441,7 +472,8 @@ function boxCrea(p,c){const cl=c.cl,M=c.incm;
   <div class="lab" style="margin-top:12px">2 · Acquisto a punti (27 punti)</div>
   <p class="nota" style="margin-top:2px">Ogni punteggio fra 8 e 15. Costo: 8=0, 9=1, 10=2, 11=3, 12=4, 13=5, 14=7, 15=9. Scrivi i valori nei riquadri «base».<br>${costo==null?'<b>Ora qualche punteggio base è fuori da 8–15.</b>':`Spesi con i tuoi punteggi base: <b style="color:${costo>27?'#b0201a':'inherit'}">${costo} / 27</b>`}</p>
   <div class="riga"><button class="btn pic" data-crea="otto">Parti da tutti 8</button></div>
-  ${cl&&ORO[cl.id]?`<div class="lab" style="margin-top:12px">3 · Oro iniziale (al posto dell'equipaggiamento)</div><p class="nota" style="margin-top:2px">${esc(cl.nome)}: ${ORO[cl.id][0]}d4${ORO[cl.id][1]>1?' × '+ORO[cl.id][1]:''} mo.</p><div class="riga"><button class="btn pic" data-crea="oro">Tira e aggiungi alle monete</button></div>`:''}
+  ${cl?boxEquip(p,c):''}
+  ${cl&&ORO[cl.id]?`<div class="lab" style="margin-top:12px">4 · Oppure: oro iniziale (al posto dell'equipaggiamento)</div><p class="nota" style="margin-top:2px">${esc(cl.nome)}: ${ORO[cl.id][0]}d4${ORO[cl.id][1]>1?' × '+ORO[cl.id][1]:''} mo.</p><div class="riga"><button class="btn pic" data-crea="oro">Tira e aggiungi alle monete</button></div>`:''}
  </div></div></details>`}
 function boxMembra(p,c){const m=p.mb||{},soglia=Math.max(5,Math.floor(c.pfmax/4)),eff=effMembra(p,c);
  return `<div class="box mbx"><h5>Membra</h5><div class="riga2"><span>Soglia dell'arto (¼ dei PF massimi)</span><b>${soglia}</b></div>
@@ -508,6 +540,7 @@ document.addEventListener('change',e=>{const t=e.target,p=P();
   if(t.dataset.p==='classe'){p.scl='';p.opz=[];p.slu=[0,0,0,0,0,0,0,0,0,0];p.ru={}}
   salva();if(!SEMPLICI.includes(t.dataset.p))disegna();else if(t.dataset.p==='nome')disegnaSel();return}
  if(t.dataset.mb){p.mb=p.mb||{};p.mb[t.dataset.mb]=t.value;if(t.dataset.mb==='testa'&&t.value!=='mutilato')delete p.mb.testaEff;salva();disegna();return}
+ if(t.dataset.eqw){p.eqW=p.eqW||{};p.eqW[t.dataset.eqw]=t.value;salva();return}
  if(t.dataset.talcar){p.talCar=p.talCar||{};p.talCar[t.dataset.talcar]=t.value;salva();disegna();return}
  if(t.dataset.lib!=null){p.lib[+t.dataset.lib]=t.value;salva();disegna();return}
  if(t.dataset.att){const[i,k]=t.dataset.att.split('.');p.att[i][k]=t.type==='checkbox'?t.checked:+t.value;salva();disegna();return}
@@ -531,6 +564,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');const m
   if(d.pf==='-'){const a=Math.min(p.pft||0,q);p.pft=(p.pft||0)-a;q-=a;p.pf=Math.max(0,pf-q)}else{p.pf=Math.min(c.pfmax,Math.max(0,pf)+q);p.morte={s:0,f:0}}
   salva();disegna();return}
  if(d.morte){const k=d.morte[0],i=+d.morte[1];p.morte[k]=p.morte[k]>i?i:i+1;salva();disegna();return}
+ if(d.eqs){const[g,i]=d.eqs.split(':');p.eqS=p.eqS||{};p.eqS[g]=+i;salva();disegna();return}
+ if(d.crea==='equip'&&c.cl){const fai=()=>{const r=assegnaEquip(p,c);salva();disegna();toast(`Assegnato: ${r.nuove.length} armi negli attacchi${r.ar?', armatura '+r.ar:''}${r.mo?', '+r.mo+' mo':''}`)};
+  if(p.eqFatto){conferma('L\'equipaggiamento iniziale è già stato assegnato. Aggiungerlo di nuovo allo zaino?','Aggiungi').then(ok=>{if(ok)fai()})}else fai();return}
  if(d.crea){if(d.crea==='standard'){tiri=null;disegna();return}
   if(d.crea==='tira'){const r=()=>{const x=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>b-a);return x[0]+x[1]+x[2]};tiri=Array.from({length:6},r).sort((a,b)=>b-a);disegna();toast('Tirati: '+tiri.join(', '));return}
   if(d.crea==='applica'){const vals=tiri||[15,14,13,12,10,8];const sel=[...document.querySelectorAll('[data-assegna]')].map(x=>+x.value);if(new Set(sel).size!==6){toast('Usa ogni valore una volta sola');return}CARS.forEach((k,i)=>p.car[k]=vals[sel[i]]);salva();disegna();toast('Punteggi base applicati');return}
