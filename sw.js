@@ -1,9 +1,9 @@
 // Service worker dei Compendi D&D: rende il sito utilizzabile offline.
-const CACHE='compendi-c75becc7fe';
+const CACHE='compendi-c1acdc905f';
 const FILE=['index.html', 'dm.html', 'schede.html', 'pdf-lib.min.js', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png', 'apple-touch-icon.png'];
 const CFIG='figure-mostri-2decca11';
-const FIGURE=['mostri-1.js', 'mostri-2.js', 'mostri-3.js', 'mostri-4.js', 'mostri-5.js', 'mostri-6.js', 'mostri-7.js', 'mostri-8.js', 'mostri-9.js', 'mostri-10.js'];
-async function figure(){const c=await caches.open(CFIG);for(const f of FIGURE){const u='./'+f+'?v=2decca11';if(!await c.match(u))try{await c.add(u)}catch(e){}}}
+const FIGURE=['mostri-1.js?v=2decca11', 'mostri-2.js?v=2decca11', 'mostri-3.js?v=2decca11', 'mostri-4.js?v=2decca11', 'mostri-5.js?v=2decca11', 'mostri-6.js?v=2decca11', 'mostri-7.js?v=2decca11', 'mostri-8.js?v=2decca11', 'mostri-9.js?v=2decca11', 'mostri-10.js?v=1173ae32'];
+async function figure(){const c=await caches.open(CFIG),ok=FIGURE.map(f=>new URL('./'+f,location).href);for(const u of ok)if(!await c.match(u))try{await c.add(u)}catch(e){}for(const k of await c.keys())if(!ok.includes(k.url))await c.delete(k)}
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILE.map(f=>'./'+f))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('compendi-')&&k!==CACHE).map(k=>caches.delete(k))))
  .then(()=>caches.keys()).then(ks=>Promise.all(ks.filter(k=>k.startsWith('figure-mostri-')&&k!==CFIG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));figure()});
