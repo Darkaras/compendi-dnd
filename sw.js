@@ -1,5 +1,5 @@
 // Service worker dei Compendi D&D: rende il sito utilizzabile offline.
-const CACHE='compendi-c1acdc905f';
+const CACHE='compendi-5b334ed8aa';
 const FILE=['index.html', 'dm.html', 'schede.html', 'pdf-lib.min.js', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png', 'apple-touch-icon.png'];
 const CFIG='figure-mostri-2decca11';
 const FIGURE=['mostri-1.js?v=2decca11', 'mostri-2.js?v=2decca11', 'mostri-3.js?v=2decca11', 'mostri-4.js?v=2decca11', 'mostri-5.js?v=2decca11', 'mostri-6.js?v=2decca11', 'mostri-7.js?v=2decca11', 'mostri-8.js?v=2decca11', 'mostri-9.js?v=2decca11', 'mostri-10.js?v=1173ae32'];
