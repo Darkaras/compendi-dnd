@@ -1,5 +1,5 @@
 // Service worker dei Compendi D&D: rende il sito utilizzabile offline.
-const CACHE='compendi-5b334ed8aa';
+const CACHE='compendi-a38b13a7fd';
 const FILE=['index.html', 'dm.html', 'schede.html', 'pdf-lib.min.js', 'manifest.webmanifest', 'icona-192.png', 'icona-512.png', 'icona-maskable-512.png', 'apple-touch-icon.png'];
 const CFIG='figure-mostri-2decca11';
 const FIGURE=['mostri-1.js?v=2decca11', 'mostri-2.js?v=2decca11', 'mostri-3.js?v=2decca11', 'mostri-4.js?v=2decca11', 'mostri-5.js?v=2decca11', 'mostri-6.js?v=2decca11', 'mostri-7.js?v=2decca11', 'mostri-8.js?v=2decca11', 'mostri-9.js?v=2decca11', 'mostri-10.js?v=1173ae32'];
@@ -11,6 +11,7 @@ self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;
  const u=new URL(r.url);if(u.origin!==location.origin)return;
  if(/\/mostri-\d+\.js$/.test(u.pathname)){e.respondWith(caches.open(CFIG).then(async c=>(await c.match(r))||fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x})));return}
+ if(/\/pg-[a-z-]+\.js$/.test(u.pathname)){e.respondWith(caches.open('figure-pg').then(async c=>(await c.match(r))||fetch(r).then(async x=>{if(x.ok){for(const k of await c.keys())if(new URL(k.url).pathname===u.pathname)await c.delete(k);c.put(r,x.clone())}return x})));return}
  e.respondWith(caches.open(CACHE).then(async c=>{
   const chiave=u.pathname.endsWith('/')?new Request('./index.html'):r;
   const vecchio=await c.match(chiave,{ignoreSearch:true});
